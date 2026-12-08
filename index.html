@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1210">
+<title>PaleoPath — Vertebrate Evolution</title>
+<style>
+:root{--bg:#0b1210;--panel:#14211d;--panel2:#1a2b25;--ink:#f3efe3;--muted:#a9b8ae;--line:rgba(226,238,225,.14);--accent:#d8ff72;--orange:#ffb86b;--danger:#ff7a6b;--radius:22px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 12% 8%,rgba(216,255,114,.10),transparent 28rem),radial-gradient(circle at 88% 18%,rgba(255,184,107,.08),transparent 24rem),linear-gradient(180deg,#0b1210,#0e1714 55%,#0b1210);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55;overflow-x:hidden}
+header,main,footer{width:min(100% - 32px,980px);margin-inline:auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:22px 0 8px;position:relative;z-index:5}
+.brand{display:inline-flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none;font-weight:750;letter-spacing:-.02em;background:none;border:0;font:inherit;cursor:pointer}
+.mark{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--accent);color:#14210f;font-size:18px;box-shadow:0 0 28px rgba(216,255,114,.18)}
+.ghost,.textbtn{background:transparent;border:0;color:var(--muted);font:inherit;cursor:pointer;padding:8px 4px}
+.ghost:hover,.textbtn:hover{color:var(--ink)}
+.hero{min-height:calc(100vh - 160px);display:flex;flex-direction:column;justify-content:center;padding:42px 0 70px}
+.eyebrow{margin:0 0 14px;color:var(--accent);font-size:.76rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.hero h1{margin:0;font-size:clamp(3.4rem,15vw,7.2rem);line-height:.9;letter-spacing:-.07em;font-weight:800}
+.hero h1 em{color:var(--accent);font-style:normal}
+.hero-copy{max-width:36rem;margin:24px 0 0;color:var(--muted);font-size:clamp(1rem,2.8vw,1.16rem)}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.primary,.secondary,.extinct{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:54px;border-radius:999px;border:1px solid transparent;padding:0 22px;font:inherit;font-weight:750;cursor:pointer;transition:transform .16s,background .16s,border-color .16s}
+.primary{background:var(--accent);color:#12200d;box-shadow:0 10px 30px rgba(216,255,114,.14)}
+.primary:hover{transform:translateY(-2px)}
+.secondary,.extinct{background:rgba(255,255,255,.04);color:var(--ink);border-color:var(--line)}
+.secondary:hover,.extinct:hover{background:rgba(255,255,255,.08);transform:translateY(-2px)}
+.extinct{color:#ffd0c9;border-color:rgba(255,122,107,.28)}
+.hero-note{display:flex;align-items:center;gap:9px;margin-top:26px;color:var(--muted);font-size:.82rem}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 rgba(216,255,114,.5);animation:pulse 2.2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(216,255,114,0)}100%{box-shadow:0 0 0 0 rgba(216,255,114,0)}}
+.explorer{padding:16px 0 54px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:18px}
+.progress-wrap{display:flex;align-items:center;gap:10px;min-width:0;flex:1;justify-content:flex-end;color:var(--muted);font-size:.8rem}
+.track{width:min(220px,48vw);height:6px;border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden}
+.fill{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--accent),var(--orange));transition:width .3s}
+.timeline{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none}
+.timeline::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);border-radius:999px;padding:7px 11px;font:inherit;font-size:.72rem;cursor:pointer;white-space:nowrap}
+.chip.active{color:#13200e;background:var(--accent);border-color:var(--accent);font-weight:800}
+.chip.visited:not(.active){color:var(--ink);border-color:rgba(216,255,114,.32)}
+.card{display:grid;grid-template-columns:1fr;background:linear-gradient(180deg,rgba(26,43,37,.96),rgba(20,33,29,.96));border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.36)}
+.visual{position:relative;min-height:190px;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,rgba(216,255,114,.13),transparent 45%),repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 1px,transparent 1px 12px),#101d18;border-bottom:1px solid var(--line)}
+.emoji{font-size:clamp(4.4rem,18vw,7rem);filter:drop-shadow(0 12px 22px rgba(0,0,0,.35));transform:translateY(2px)}
+.age{position:absolute;right:16px;bottom:14px;padding:6px 10px;border-radius:999px;background:rgba(11,18,16,.7);border:1px solid var(--line);color:var(--accent);font-size:.72rem;font-weight:800;letter-spacing:.04em}
+.content{padding:22px 18px 20px}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.period{display:inline-flex;padding:5px 10px;border-radius:999px;background:rgba(216,255,114,.10);color:var(--accent);border:1px solid rgba(216,255,114,.22);font-size:.72rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.index{color:var(--muted);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase}
+.content h2{margin:14px 0 4px;font-size:clamp(1.65rem,7vw,2.65rem);line-height:1.04;letter-spacing:-.045em}
+.taxon{margin:0;color:var(--orange);font-size:.92rem;font-style:italic}
+.summary{margin:16px 0 0;color:#d8e2d9}
+.facts{display:grid;grid-template-columns:1fr;gap:8px;margin:18px 0}
+.fact{border:1px solid var(--line);background:rgba(255,255,255,.025);border-radius:14px;padding:11px 12px}
+.fact strong{display:block;color:var(--accent);font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;margin-bottom:2px}
+.fact span{color:#d5dfd6;font-size:.9rem}
+.milestone{border-left:3px solid var(--accent);padding:4px 0 4px 13px;margin:16px 0}
+.milestone b{color:var(--accent);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase}
+.milestone p{margin:3px 0 0}
+.note{display:flex;gap:10px;padding:12px;border-radius:14px;background:rgba(255,184,107,.06);border:1px solid rgba(255,184,107,.18);color:#e8d7c6;font-size:.86rem}
+.note span{color:var(--orange)}
+.note p{margin:0}
+.actions{display:grid;grid-template-columns:1fr;gap:10px;margin-top:20px}
+.actions .primary,.actions .extinct{width:100%}
+.disclaimer{max-width:42rem;margin:18px auto 0;color:#7f9188;font-size:.76rem;text-align:center}
+footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:18px 0 34px;border-top:1px solid var(--line);color:#71827a;font-size:.78rem}
+footer p{margin:0}
+.backdrop{position:fixed;inset:0;z-index:50;display:grid;place-items:end center;padding:16px;background:rgba(4,8,7,.72);backdrop-filter:blur(8px)}
+.backdrop[hidden]{display:none}
+.modal{width:min(100%,620px);max-height:88vh;overflow-y:auto;position:relative;background:#15231e;border:1px solid var(--line);border-radius:22px;padding:24px 20px 20px;box-shadow:0 24px 70px rgba(0,0,0,.36);animation:rise .18s ease-out}
+@keyframes rise{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}
+.close{position:absolute;top:10px;right:12px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font-size:1.2rem;cursor:pointer}
+.modal h2{margin:4px 34px 4px 0;font-size:1.6rem;line-height:1.1;letter-spacing:-.035em}
+.date{margin:0 0 14px;color:var(--orange);font-size:.86rem;font-weight:700}
+.modal p{color:#d4dfd5}
+.list{display:grid;gap:8px;margin:14px 0}
+.list div{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid var(--line);font-size:.9rem}
+.list strong{color:var(--accent)}
+.modal-actions{display:grid;gap:8px;margin-top:18px}
+.modal-actions .primary,.modal-actions .secondary{width:100%}
+.sources{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.sources li{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03);font-size:.86rem}
+.sources a{color:var(--accent)}
+@media(min-width:720px){.card{grid-template-columns:.78fr 1.22fr}.visual{min-height:100%;border-bottom:0;border-right:1px solid var(--line)}.content{padding:30px 30px 28px}.facts{grid-template-columns:1fr 1fr}.actions{grid-template-columns:1fr 1fr}.backdrop{place-items:center}.modal{padding:30px 28px 24px}.modal-actions{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+<button class="brand" id="brand"><span class="mark">◈</span><span>PaleoPath</span></button>
+<button class="ghost" id="about">About</button>
+</header>
+<main>
+<section class="hero" id="home">
+<p class="eyebrow">Interactive paleontology</p>
+<h1>Vertebrate<br><em>Evolution</em></h1>
+<p class="hero-copy">Follow one branch of the vertebrate family tree from the Precambrian seas to the present day. Meet the animals, see the innovations, and survive the extinctions.</p>
+<div class="hero-actions">
+<button class="primary" id="start"><span>Vertebrate Evolution</span><span>→</span></button>
+<button class="secondary" id="browse">Browse timeline</button>
+</div>
+<div class="hero-note"><span class="dot"></span><span>14 stops · 600 million years · mobile-first</span></div>
+</section>
+<section class="explorer" id="explorer" hidden>
+<div class="top">
+<button class="ghost" id="homeBtn">← Home</button>
+<div class="progress-wrap"><div class="track"><div class="fill" id="fill"></div></div><span id="progress">1 / 14</span></div>
+</div>
+<nav class="timeline" id="timeline" aria-label="Geological timeline"></nav>
+<article class="card" aria-live="polite">
+<div class="visual"><span class="emoji" id="emoji">🦠</span><span class="age" id="age">600 Ma</span></div>
+<div class="content">
+<div class="meta"><span class="period" id="period">Precambrian</span><span class="index" id="index">Stop 01</span></div>
+<h2 id="title">The world before vertebrates</h2>
+<p class="taxon" id="taxon">Ediacaran biota</p>
+<p class="summary" id="summary"></p>
+<div class="facts" id="facts"></div>
+<div class="milestone"><b>Evolutionary milestone</b><p id="milestone"></p></div>
+<div class="note"><span>✦</span><p id="note"></p></div>
+<div class="actions">
+<button class="primary" id="next"><span>Next descendant</span><span>→</span></button>
+<button class="extinct" id="extinct"><span>☄</span><span>Extinction event</span></button>
+</div>
+</div>
+</article>
+<p class="disclaimer">This is a simplified journey along one branch of a branching tree — not a ladder. Many side lineages, including ones that survive today, are not shown.</p>
+</section>
+</main>
+<footer><p>PaleoPath · Built for curious minds</p><button class="textbtn" id="sources">Sources & further reading</button></footer>
+<div class="backdrop" id="backdrop" hidden>
+<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+<button class="close" id="close" aria-label="Close">×</button>
+<p class="eyebrow" id="eyebrow">Extinction event</p>
+<h2 id="modalTitle"></h2>
+<p class="date" id="modalDate"></p>
+<div id="modalBody"></div>
+<div class="modal-actions" id="modalActions"></div>
+</div>
+</div>
+<script>
+const stages=[
+{short:"Precambrian",period:"Precambrian",age:"600 Ma",title:"The world before vertebrates",taxon:"Ediacaran biota",emoji:"🦠",summary:"The seas are full of soft-bodied organisms. No animal with a backbone has been found yet. The vertebrate story has not begun.",facts:[["Time","Precambrian is a vast span of time, not a single period."],["Life","Ediacaran organisms flourish in shallow marine environments."],["Key point","The earliest known vertebrates appear later, in the Cambrian."]],milestone:"Complex animals diversify; the stage is set for chordates and vertebrates.",note:"We start here because the journey begins before vertebrates. Strictly speaking, vertebrates are a Cambrian innovation.",extinction:null},
+{short:"Cambrian",period:"Cambrian",age:"518 Ma",title:"The first stem vertebrates",taxon:"Haikouichthys",emoji:"🐟",summary:"A small, jawless, fish-like animal swims in the Cambrian seas. It is one of the earliest known members of the vertebrate lineage.",facts:[["Size","About 2.5 cm long — smaller than your little finger."],["Body","A notochord, gill arches, and a tail; no jaws or paired fins."],["Look-alike","Pikaia is a chordate, but it is not considered a vertebrate."]],milestone:"The vertebrate lineage appears: animals with a stiffening rod and a head.",note:"Haikouichthys is a stem vertebrate. It is close to the vertebrate family tree, but not a direct ancestor of any modern species.",extinction:null},
+{short:"Ordovician",period:"Ordovician",age:"460 Ma",title:"Armoured jawless fish",taxon:"Arandaspis",emoji:"🛡️",summary:"Jawless fishes called ostracoderms browse the seafloor. Bony plates cover their heads and bodies, but they still cannot bite.",facts:[["Group","Ostracoderms — early jawless fishes."],["Defence","Bone-like armour plates cover the head and trunk."],["Feeding","Many were bottom-feeding filterers or scavengers."]],milestone:"Bone and dermal armour evolve in vertebrates.",note:"Jawless vertebrates did not disappear. Hagfish and lampreys are living jawless fishes.",extinction:{name:"End-Ordovician extinction",date:"About 444 million years ago",cause:"Rapid cooling, glaciation, and falling sea levels.",impact:"Roughly 85% of marine species were lost.",survivors:"Jawless fishes and other marine lineages survived. Life recovered and diversified."}},
+{short:"Silurian",period:"Silurian",age:"430 Ma",title:"Jaws change the game",taxon:"Early jawed fishes",emoji:"🦈",summary:"Jaws evolve from modified gill arches. Paired fins and active predation follow, opening new ways of life in the water.",facts:[["Innovation","Jaws are repurposed gill arches."],["Groups","Placoderms and acanthodians diversify."],["Advantage","Jaws let vertebrates grasp, bite, and process food."]],milestone:"Jaws and paired fins evolve, turning fishes into active predators.",note:"Evolution often remodels existing structures. Jaws did not appear from scratch; they were built from parts already used in breathing.",extinction:null},
+{short:"Devonian",period:"Devonian",age:"375 Ma",title:"The fish that walked",taxon:"Tiktaalik",emoji:"🐊",summary:"Tiktaalik is a lobe-finned fish with a neck, ribs, and sturdy fin bones. It is one of the best-known links between fishes and tetrapods.",facts:[["Group","A tetrapodomorph — a lobe-finned fish."],["Body","Flat head, eyes on top, a neck, and robust ribs."],["Limbs","Fin skeletons resemble early limbs, but it still had fins."]],milestone:"The fish-to-tetrapod transition takes shape.",note:"Tiktaalik is not our direct ancestor. It is a close relative of the lineage that gave rise to four-limbed vertebrates.",extinction:{name:"Late Devonian extinction",date:"About 372 million years ago",cause:"Reef collapse, low oxygen, and rapid climate change.",impact:"About 75% of species were lost in one of the biggest marine crises.",survivors:"Some lobe-finned fishes and early tetrapods survived, including lineages that continued onto land."}},
+{short:"Tetrapods",period:"Devonian",age:"365 Ma",title:"Four limbs, still mostly aquatic",taxon:"Acanthostega & Ichthyostega",emoji:"🐸",summary:"The earliest tetrapods have limbs with digits instead of paired fins. They probably lived in shallow water and could haul themselves onto land.",facts:[["Limbs","Acanthostega has eight digits on each forelimb."],["Lifestyle","Both were still fish-like and likely aquatic."],["Land","Limbs and lungs were not a single sudden step onto dry land."]],milestone:"Vertebrates evolve limbs with digits.",note:"Digits appear in animals that still lived in water. Walking on land came later, and different lineages did it in different ways.",extinction:null},
+{short:"Carboniferous",period:"Carboniferous",age:"330 Ma",title:"The egg that freed the land",taxon:"Early amniotes",emoji:"🥚",summary:"Early amniotes evolve an egg with a protective shell and membranes. This lets vertebrates reproduce on dry land, away from water.",facts:[["Key invention","The amniotic egg."],["Skin","Waterproof skin helps reduce water loss."],["Groups","Synapsids and sauropsids begin to separate."]],milestone:"The amniotic egg makes fully terrestrial reproduction possible.",note:"The amniotic egg is one of the most important innovations in vertebrate history. It is shared by reptiles, birds, and mammals — though mammals later evolved live birth.",extinction:null},
+{short:"Permian",period:"Permian",age:"280 Ma",title:"Before the dinosaurs",taxon:"Dimetrodon",emoji:"🦎",summary:"Dimetrodon is a synapsid with a tall sail on its back. It is often mistaken for a dinosaur, but it is closer to mammals.",facts:[["Group","Synapsid — on the mammal side of the family tree."],["Sail","Supported by long spines; likely used for display or temperature control."],["Diet","A predator, possibly feeding on large amphibians and other synapsids."]],milestone:"Synapsids diversify into large land predators.",note:"Dimetrodon lived before the first dinosaurs. It is not a dinosaur, and its sail is not a dinosaur feature.",extinction:{name:"End-Permian extinction",date:"About 252 million years ago",cause:"Massive volcanic eruptions in Siberia, rapid warming, and ocean anoxia.",impact:"The largest mass extinction: about 81% of marine species and 70% of terrestrial vertebrate species were lost.",survivors:"A small fraction of synapsids, reptiles, and other groups survived. They rebuilt ecosystems in the Triassic."}},
+{short:"Triassic",period:"Triassic",age:"230 Ma",title:"Dinosaurs and mammals appear",taxon:"Early dinosaurs & mammaliaforms",emoji:"🦖",summary:"The first dinosaurs and the first mammaliaforms appear. Both groups are small at first, living alongside many other reptiles.",facts:[["Dinosaurs","Early dinosaurs are relatively small and bipedal."],["Mammals","Mammaliaforms are small, nocturnal, and insect-eating."],["Supercontinent","Most land is joined as Pangaea."]],milestone:"Dinosaurs and mammals both originate in the Triassic.",note:"Mammals did not appear after the dinosaurs. They lived alongside them for tens of millions of years.",extinction:{name:"End-Triassic extinction",date:"About 201 million years ago",cause:"Volcanic activity and rapid climate change as the Atlantic Ocean began to open.",impact:"Many marine and terrestrial species disappeared, clearing space for dinosaurs to diversify.",survivors:"Dinosaurs, mammals, and other groups survived and expanded in the Jurassic."}},
+{short:"Jurassic",period:"Jurassic",age:"150 Ma",title:"Feathered dinosaurs",taxon:"Archaeopteryx",emoji:"🪶",summary:"Archaeopteryx has feathers, wings, teeth, and a long bony tail. It is a dinosaur, and it shows how birds evolved from feathered dinosaurs.",facts:[["Group","A bird-like dinosaur, not a modern bird."],["Feathers","Feathers were already present in many dinosaurs."],["Flight","It could likely glide or make short powered flights."]],milestone:"Birds evolve from maniraptoran dinosaurs.",note:"Archaeopteryx is not the first bird in a simple line. It is one of many feathered dinosaurs near the origin of birds.",extinction:null},
+{short:"Cretaceous",period:"Cretaceous",age:"66 Ma",title:"The last non-avian dinosaurs",taxon:"Tyrannosaurus & Triceratops",emoji:"🦕",summary:"Giant dinosaurs roam a world of flowering plants. Small mammals live in the shadows. Then an asteroid changes everything.",facts:[["Dinosaurs","Tyrannosaurus and Triceratops lived in North America."],["Plants","Flowering plants diversify and spread."],["Mammals","Most mammals remain small, but they are diverse."]],milestone:"Dinosaur ecosystems reach their peak — and then collapse.",note:"Birds are living dinosaurs. The K–Pg extinction killed non-avian dinosaurs, but some bird lineages survived.",extinction:{name:"Cretaceous–Paleogene (K–Pg) extinction",date:"About 66 million years ago",cause:"A large asteroid struck Chicxulub, causing firestorms, tsunamis, and a long impact winter.",impact:"About 75% of species were lost, including all non-avian dinosaurs.",survivors:"Birds, mammals, crocodilians, turtles, and many other groups survived. Mammals diversified in the aftermath."}},
+{short:"Paleogene",period:"Paleogene",age:"50 Ma",title:"Mammals take the stage",taxon:"Early whales & primates",emoji:"🐋",summary:"With the non-avian dinosaurs gone, mammals diversify into new forms. Some return to the sea; others climb into the trees.",facts:[["Whales","Early whales are four-legged land animals that gradually become aquatic."],["Primates","Early primates are small, tree-dwelling mammals."],["Grasslands","Grasslands spread later, opening new habitats."]],milestone:"Mammals radiate into land, sea, and air.",note:"Mammals were already diverse before the K–Pg extinction. The extinction removed competitors and allowed new ecological roles to open.",extinction:null},
+{short:"Neogene",period:"Neogene",age:"4 Ma",title:"Walking upright",taxon:"Australopithecus",emoji:"🦧",summary:"Early hominins in Africa walk on two legs. Bipedalism appears before large brains and before the first stone tools.",facts:[["Group","Hominins — the human branch after the split from chimpanzees."],["Bipedalism","Walking upright may have helped in open habitats."],["Brain","Brain size increases later in the human lineage."]],milestone:"Bipedalism evolves in the human lineage.",note:"Humans did not evolve from modern chimpanzees. We share a common ancestor with them, and both lineages have changed since that split.",extinction:null},
+{short:"Quaternary",period:"Quaternary",age:"0.3 Ma",title:"Modern humans",taxon:"Homo sapiens",emoji:"🧑",summary:"Homo sapiens appears in Africa about 300,000 years ago. Ice ages, migrations, and cultural innovations shape the human story.",facts:[["Origin","Fossils from Jebel Irhoud, Morocco, date to about 300,000 years ago."],["Ice ages","Glacial cycles repeatedly change habitats and sea levels."],["Impact","Humans spread worldwide and contribute to many modern extinctions."]],milestone:"Our species evolves — and becomes a global force.",note:"Evolution has not stopped. Humans continue to evolve, and our actions now shape the evolution of other species.",extinction:null}
+];
+let index=0;const visited=new Set([0]);const $=id=>document.getElementById(id);
+function showExplorer(){$("home").hidden=true;$("explorer").hidden=false;render();window.scrollTo({top:0,behavior:"smooth"});}
+function showHome(){$("explorer").hidden=true;$("home").hidden=false;closeModal();window.scrollTo({top:0,behavior:"smooth"});}
+function renderChips(){const t=$("timeline");t.innerHTML="";stages.forEach((s,i)=>{const b=document.createElement("button");b.className="chip"+(i===index?" active":"")+(visited.has(i)?" visited":"");b.textContent=s.short;b.onclick=()=>{index=i;visited.add(i);render();};t.appendChild(b);});const a=t.querySelector(".active");if(a)a.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"});}
+function render(){const s=stages[index];$("fill").style.width=((index+1)/stages.length*100)+"%";$("progress").textContent=(index+1)+" / "+stages.length;$("period").textContent=s.period;$("age").textContent=s.age;$("index").textContent="Stop "+String(index+1).padStart(2,"0");$("title").textContent=s.title;$("taxon").textContent=s.taxon;$("summary").textContent=s.summary;$("milestone").textContent=s.milestone;$("note").textContent=s.note;$("emoji").textContent=s.emoji;const f=$("facts");f.innerHTML="";s.facts.forEach(([a,b])=>{const d=document.createElement("div");d.className="fact";d.innerHTML="<strong></strong><span></span>";d.querySelector("strong").textContent=a;d.querySelector("span").textContent=b;f.appendChild(d);});$("next").querySelector("span").textContent=index===stages.length-1?"Return to start":"Next descendant";const e=$("extinct");e.disabled=!s.extinction;e.style.opacity=s.extinction?"1":".42";e.querySelector("span:last-child").textContent=s.extinction?"Extinction event":"No major extinction here";renderChips();}
+function next(){if(index===stages.length-1){modal("Journey complete","You reached the present","0 Ma — today","<p>You followed one simplified branch from the Precambrian to modern humans. Real evolution is a branching tree, and every living species is the tip of its own long story.</p>",[["Start again",true,()=>{index=0;visited.clear();visited.add(0);closeModal();render();}],["Back to home",false,showHome]]);return;}index++;visited.add(index);render();}
+function extinction(){const s=stages[index];if(!s.extinction)return;const e=s.extinction;modal("Extinction event",e.name,e.date,"<div class='list'><div><strong>Cause:</strong> "+e.cause+"</div><div><strong>Impact:</strong> "+e.impact+"</div><div><strong>Survivors:</strong> "+e.survivors+"</div></div><p>Extinction is not the end of the story. Surviving lineages often diversify into new forms.</p>",[["Survive & continue",true,()=>{closeModal();next();}],["Stay on this stop",false,closeModal]]);}
+function modal(eyebrow,title,date,body,actions){$("eyebrow").textContent=eyebrow;$("modalTitle").textContent=title;$("modalDate").textContent=date||"";$("modalBody").innerHTML=body;$("modalActions").innerHTML="";actions.forEach(([label,primary,fn])=>{const b=document.createElement("button");b.className=primary?"primary":"secondary";b.textContent=label;b.onclick=fn;$("modalActions").appendChild(b);});$("backdrop").hidden=false;document.body.style.overflow="hidden";$("close").focus();}
+function closeModal(){$("backdrop").hidden=true;document.body.style.overflow="";}
+function about(){modal("About this app","A journey, not a ladder","PaleoPath · vertebrate evolution","<p>This app follows <strong>one simplified branch</strong> of the vertebrate family tree. It is designed to show major milestones and extinction events, not every species or every branch.</p><p>Evolution is branching. A single chain from “primitive” to “modern” is a useful teaching device, but it is not how evolution works. Every living species is equally “modern” in evolutionary time.</p><p>Dates are approximate and based on current fossil evidence. Scientific ideas about early vertebrates continue to be debated.</p>",[["Got it",true,closeModal]]);}
+function sources(){modal("Sources","Further reading","Selected references","<p>These sources were used to check the major dates, organisms, and extinction events in this app.</p><ul class='sources'><li><a href='https://www.nhm.ac.uk/discover/prehistoric-fish-timeline.html' target='_blank' rel='noopener'>Natural History Museum — prehistoric fish timeline</a></li><li><a href='https://evolution.berkeley.edu/the-arthropod-story/meet-the-cambrian-critters/pikaia/is-pikaia-an-arthropod/pikaia-a-chordate/' target='_blank' rel='noopener'>UC Berkeley — Pikaia: a chordate</a></li><li><a href='https://www.nature.com/articles/news990715-5' target='_blank' rel='noopener'>Nature — earliest land vertebrates</a></li><li><a href='https://home.nps.gov/subjects/fossils/mass-extinctions-through-geologic-time.htm' target='_blank' rel='noopener'>U.S. National Park Service — mass extinctions</a></li><li><a href='https://ourworldindata.org/mass-extinctions' target='_blank' rel='noopener'>Our World in Data — the five mass extinctions</a></li></ul>",[["Close",true,closeModal]]);}
+$("start").onclick=showExplorer;$("browse").onclick=showExplorer;$("homeBtn").onclick=showHome;$("brand").onclick=showHome;$("next").onclick=next;$("extinct").onclick=extinction;$("about").onclick=about;$("sources").onclick=sources;$("close").onclick=closeModal;$("backdrop").onclick=e=>{if(e.target===$("backdrop"))closeModal();};document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+</script>
+</body>
+</html>
