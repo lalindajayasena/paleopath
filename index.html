@@ -229,7 +229,8 @@ let mode='vertebrates',current=DATA[mode].start,path=[];
 const $=id=>document.getElementById(id);
 function showHome(){$('explorer').hidden=true;$('home').hidden=false;closeModal();window.scrollTo({top:0,behavior:'smooth'});}
 function start(m){mode=m;current=DATA[mode].start;path=[];$('home').hidden=true;$('explorer').hidden=false;render();window.scrollTo({top:0,behavior:'smooth'});}
-function go(id){if(!DATA[mode].nodes[id])return;path.push(current);current=id;render();window.scrollTo({top:0,behavior:'smooth'});}
+function go(id){if(!DATA[mode].nodes[id])return;history.pushState({mode:mode,current:current,path:path},'',location.href);path.push(current);current=id;render();}
+window.addEventListener('popstate',(e)=>{const s=e.state;if(s&&DATA[s.mode]&&DATA[s.mode].nodes[s.current]){mode=s.mode;current=s.current;path=s.path;render();}});
 function back(){if(path.length){current=path.pop();render();}}
 function restart(){current=DATA[mode].start;path=[];render();}
 function renderPath(){const p=$('path');p.innerHTML='';const tree=DATA[mode];path.concat([current]).forEach((id,i)=>{const n=tree.nodes[id];const b=document.createElement('button');b.className='crumb';b.textContent=n.title;b.onclick=()=>{path=path.slice(0,i);current=id;render();};p.appendChild(b);});p.scrollLeft=p.scrollWidth;}
