@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1210"><title>PaleoPath Timeline</title>
+<style>
+:root{--ink:#f3efe3;--muted:#a9b8ae;--line:rgba(226,238,225,.14);--accent:#d8ff72;--orange:#ffb86b;--danger:#ff7a6b}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 10% 5%,rgba(216,255,114,.1),transparent 28rem),linear-gradient(180deg,#0b1210,#0e1714 55%,#0b1210);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55}
+header,main,footer{width:min(100% - 32px,1080px);margin-inline:auto}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 0 8px}
+.brand{display:inline-flex;align-items:center;gap:9px;font-weight:750}
+.mark{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--accent);color:#14210f}
+.ghost{background:none;border:0;color:var(--muted);font:inherit;cursor:pointer}
+.hero{padding:36px 0 18px}
+.eyebrow{margin:0 0 12px;color:var(--accent);font-size:.75rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+h1{margin:0;font-size:clamp(2.6rem,12vw,5rem);line-height:.9;letter-spacing:-.06em}
+.hero p{color:var(--muted);max-width:42rem}
+.scrub{display:flex;gap:8px;overflow-x:auto;padding:12px 0 18px}
+.scrub::-webkit-scrollbar{display:none}
+.pbtn{flex:0 0 auto;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);border-radius:999px;padding:8px 12px;font:inherit;font-size:.76rem;cursor:pointer;white-space:nowrap}
+.pbtn.on{background:var(--accent);color:#12200d;border-color:var(--accent);font-weight:800}
+.card{background:linear-gradient(180deg,rgba(26,43,37,.96),rgba(20,33,29,.96));border:1px solid var(--line);border-radius:22px;padding:20px 18px;margin-bottom:14px}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 16px}
+.bar i{display:block;height:100%;width:0;border-radius:99px;transition:width .3s}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.tag{padding:5px 10px;border-radius:999px;font-size:.7rem;font-weight:800;text-transform:uppercase;background:rgba(216,255,114,.1);color:var(--accent);border:1px solid rgba(216,255,114,.22)}
+h2{margin:6px 0 2px;font-size:clamp(1.8rem,8vw,2.8rem);letter-spacing:-.04em}
+.span{color:var(--orange);font-weight:700}
+.card p{color:#d8e2d9}
+.events{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:7px}
+.events li{padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03);font-size:.86rem}
+.grid{display:grid;gap:10px;margin-top:14px}
+.mini{border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(255,255,255,.025)}
+.mini strong{display:block;color:var(--accent);font-size:.68rem;text-transform:uppercase;letter-spacing:.09em;margin-bottom:3px}
+.mini span{font-size:.88rem;color:#d5dfd6}
+.ext{display:grid;gap:9px}
+.ext .row{border:1px solid rgba(255,122,107,.25);background:rgba(255,122,107,.06);border-radius:14px;padding:11px 12px}
+.ext b{color:var(--danger)}
+.ext small{display:block;color:var(--muted);font-size:.76rem}
+footer{padding:16px 0 36px;color:#71827a;font-size:.76rem;border-top:1px solid var(--line);margin-top:20px}
+@media(min-width:760px){.grid{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<header><span class="brand"><span class="mark">◈</span>PaleoPath</span><a class="ghost" href="https://lalindajayasena.github.io/paleopath/">← Trees</a></header>
+<main>
+<section class="hero"><p class="eyebrow">Geological timeline and paleoecology</p><h1>Deep Time</h1><p>From the Hadean to today. Tap a period to see its life, climate and major events. Ages are in millions of years (Ma).</p></section>
+<nav class="scrub" id="scrub"></nav>
+<div class="card"><div class="bar"><i id="bar"></i></div><div class="meta"><span class="tag" id="tagLife"></span><span class="tag" id="tagSpan"></span></div><h2 id="pname"></h2><div class="span" id="pspan"></div><p id="psummary"></p>
+<ul class="events" id="pevents"></ul>
+<div class="grid"><div class="mini"><strong>Climate</strong><span id="pclimate"></span></div><div class="mini"><strong>Life</strong><span id="plife"></span></div></div></div>
+<div class="card"><h2 style="font-size:1.4rem">Mass extinctions</h2><p>Five major crises reshaped the history of life. Each one removed a large share of species and opened space for new groups.</p><div class="ext" id="ext"></div></div>
+</main>
+<footer>PaleoPath · geological timeline. Ages follow the International Chronostratigraphic Chart; dates are rounded.</footer>
+<script>
+const P=[{"id": "hadean", "name": "Hadean", "span": "4,600–4,000 Ma", "color": "#ff7a6b", "life": "No life known", "summary": "Earth forms from debris, magma oceans cool, and the Moon forms after a giant impact. The oldest minerals date to this eon.", "events": ["Earth accretes about 4.54 billion years ago", "Moon-forming impact", "First oceans condense"], "climate": "Extremely hot, with heavy meteorite bombardment.", "lifeDetail": "No direct evidence of life. Organic molecules may have formed in hydrothermal systems."}, {"id": "archean", "name": "Archean", "span": "4,000–2,500 Ma", "color": "#ff9b6b", "life": "First life", "summary": "The first definite life appears in the form of microbes. Photosynthetic bacteria begin releasing oxygen.", "events": ["Oldest stromatolites", "First cyanobacteria", "Great Oxidation Event begins"], "climate": "Warm oceans, low oxygen atmosphere.", "lifeDetail": "Single-celled prokaryotes dominate. Oxygen is still scarce and toxic to many early organisms."}, {"id": "proterozoic", "name": "Proterozoic", "span": "2,500–538.8 Ma", "color": "#ffc16b", "life": "Complex cells", "summary": "Oxygen fills the atmosphere, eukaryotes appear, and multicellular life evolves. Snowball Earth episodes occur.", "events": ["Great Oxidation Event", "First eukaryotes", "Ediacaran biota", "Snowball Earth glaciations"], "climate": "Repeated global glaciations, then warming.", "lifeDetail": "Soft-bodied Ediacaran organisms appear near the end. Their relationships to modern animals are debated."}, {"id": "cambrian", "name": "Cambrian", "span": "538.8–485.4 Ma", "color": "#d8ff72", "life": "Animal explosion", "summary": "Most major animal body plans appear in the seas. Hard skeletons, eyes and predators evolve.", "events": ["Cambrian explosion", "First chordates", "Trilobites diversify", "First reef ecosystems"], "climate": "Warm shallow seas, high sea levels.", "lifeDetail": "Haikouichthys and other stem vertebrates appear. Most life is marine."}, {"id": "ordovician", "name": "Ordovician", "span": "485.4–443.8 Ma", "color": "#a8e06b", "life": "First land plants", "summary": "Marine life diversifies, and the first simple land plants appear. The era ends with a mass extinction.", "events": ["First land plants", "First vertebrates with bone", "End-Ordovician extinction"], "climate": "Greenhouse world, then rapid cooling and glaciation.", "lifeDetail": "Bryophyte-like plants colonise damp ground. Reefs teem with brachiopods and trilobites."}, {"id": "silurian", "name": "Silurian", "span": "443.8–419.2 Ma", "color": "#7fd16b", "life": "Vascular plants", "summary": "Vascular plants spread on land, and jawed fishes appear in the seas.", "events": ["First vascular plants", "First jawed fishes", "First air-breathing arthropods"], "climate": "Stable and warm after the Ordovician glaciation.", "lifeDetail": "Cooksonia-like plants grow low to the ground. Coral reefs recover."}, {"id": "devonian", "name": "Devonian", "span": "419.2–358.9 Ma", "color": "#5cc48f", "life": "Age of fishes", "summary": "Fishes dominate the seas, and tetrapods first crawl onto land. The first forests form.", "events": ["First forests", "First tetrapods", "Late Devonian extinction", "First seeds"], "climate": "Warm, with cooling toward the end.", "lifeDetail": "Tiktaalik and early tetrapods document the fin-to-limb transition. Ammonoids and placoderms are common."}, {"id": "carboniferous", "name": "Carboniferous", "span": "358.9–298.9 Ma", "color": "#4bb8a0", "life": "Coal forests", "summary": "Vast swamp forests of giant lycophytes and horsetails bury huge amounts of carbon, forming coal.", "events": ["Coal forests", "First reptiles", "First winged insects", "High oxygen levels"], "climate": "Humid equatorial swamps; polar ice caps later.", "lifeDetail": "Giant dragonflies such as Meganeura fly in high-oxygen air. Amniotes appear."}, {"id": "permian", "name": "Permian", "span": "298.9–251.9 Ma", "color": "#4aa8c0", "life": "Synapsid world", "summary": "Pangaea forms, and synapsids dominate land. The era ends with the largest mass extinction in Earth history.", "events": ["Pangaea assembles", "Dimetrodon and therapsids", "End-Permian extinction"], "climate": "Arid continental interiors, then rapid warming.", "lifeDetail": "About 80–90% of marine species die out. Dicynodonts briefly dominate afterward."}, {"id": "triassic", "name": "Triassic", "span": "251.9–201.4 Ma", "color": "#5a94d8", "life": "Recovery and dinosaurs", "summary": "Life recovers from the end-Permian crisis. The first dinosaurs, mammals and pterosaurs appear.", "events": ["First dinosaurs", "First mammals", "First pterosaurs", "End-Triassic extinction"], "climate": "Hot and dry, with strong monsoons.", "lifeDetail": "Early dinosaurs are small and rare. Croc-line archosaurs dominate many ecosystems."}, {"id": "jurassic", "name": "Jurassic", "span": "201.4–145 Ma", "color": "#7a7fe0", "life": "Age of dinosaurs", "summary": "Dinosaurs grow large and diverse. Pangaea breaks apart, and shallow seas spread.", "events": ["Giant sauropods", "First birds", "Breakup of Pangaea", "Ammonite diversity"], "climate": "Warm and humid, with high sea levels.", "lifeDetail": "Stegosaurus and large theropods roam. Archaeopteryx shows feathers and flight in a dinosaur."}, {"id": "cretaceous", "name": "Cretaceous", "span": "145–66 Ma", "color": "#a07ae0", "life": "Flowering plants", "summary": "Angiosperms spread rapidly, dinosaurs reach their peak, and an asteroid ends the Mesozoic.", "events": ["Flowering plants diversify", "First grasses", "End-Cretaceous extinction", "Chicxulub impact"], "climate": "Warm greenhouse world, cooling near the end.", "lifeDetail": "Tyrannosaurus and Triceratops live at the end. Birds survive the extinction; non-avian dinosaurs do not."}, {"id": "paleogene", "name": "Paleogene", "span": "66–23.03 Ma", "color": "#d07ad0", "life": "Mammal radiation", "summary": "Mammals diversify into the niches left by dinosaurs. Whales return to the sea and primates spread.", "events": ["Mammal radiation", "First whales", "First primates", "PETM warming event"], "climate": "Warm early on, then cooling and drying.", "lifeDetail": "Pakicetus and Ambulocetus document the land-to-sea whale transition. Grasslands begin to expand."}, {"id": "neogene", "name": "Neogene", "span": "23.03–2.58 Ma", "color": "#e08aa0", "life": "Grasslands and apes", "summary": "Grasslands spread, hoofed mammals diversify, and hominins appear in Africa.", "events": ["Grasslands spread", "First hominins", "Isthmus of Panama forms", "Mammoth lineage appears"], "climate": "Cooling trend, with expanding ice sheets.", "lifeDetail": "C4 grasses change herbivore diets. Early hominins walk upright."}, {"id": "quaternary", "name": "Quaternary", "span": "2.58 Ma–present", "color": "#ffb86b", "life": "Humans and ice ages", "summary": "Repeated ice ages shape ecosystems. Humans spread worldwide and cause major extinctions.", "events": ["Pleistocene ice ages", "Homo sapiens appears", "Megafaunal extinctions", "Holocene warming"], "climate": "Cycles of glaciation and interglacials.", "lifeDetail": "Woolly mammoths and other megafauna disappear. Humans become a global influence on ecosystems."}];
+const EXT=[["End-Ordovician", "445 Ma", "About 85% of species lost", "Glaciation and falling sea levels"], ["Late Devonian", "372 Ma", "About 75% of species lost", "Ocean anoxia and climate change"], ["End-Permian", "252 Ma", "About 80–90% of marine species lost", "Volcanism, warming and ocean acidification"], ["End-Triassic", "201 Ma", "About 75% of species lost", "Volcanic activity and climate change"], ["End-Cretaceous", "66 Ma", "About 75% of species lost", "Asteroid impact and volcanic activity"]];
+const s=document.getElementById('scrub');
+let sel=3;
+P.forEach((p,i)=>{const b=document.createElement('button');b.className='pbtn';b.textContent=p.name;b.onclick=()=>{sel=i;draw();};s.appendChild(b);});
+function draw(){
+ document.querySelectorAll('.pbtn').forEach((b,i)=>b.classList.toggle('on',i===sel));
+ const p=P[sel];
+ document.getElementById('pname').textContent=p.name;
+ document.getElementById('pspan').textContent=p.span;
+ document.getElementById('psummary').textContent=p.summary;
+ document.getElementById('pclimate').textContent=p.climate;
+ document.getElementById('plife').textContent=p.lifeDetail;
+ document.getElementById('tagLife').textContent=p.life;
+ document.getElementById('tagSpan').textContent=p.span;
+ document.getElementById('bar').style.width=((sel+1)/P.length*100)+'%';
+ document.getElementById('bar').style.background=p.color;
+ const u=document.getElementById('pevents');u.innerHTML='';
+ p.events.forEach(e=>{const li=document.createElement('li');li.textContent=e;u.appendChild(li);});
+}
+const ex=document.getElementById('ext');
+EXT.forEach(x=>{const d=document.createElement('div');d.className='row';d.innerHTML='<b>'+x[0]+' · '+x[1]+'</b><small>'+x[2]+' — '+x[3]+'</small>';ex.appendChild(d);});
+draw();
+</script></body></html>
